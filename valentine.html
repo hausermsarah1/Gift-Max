@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Star Wars Valentine</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: black;
+  overflow: hidden;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* START SCREEN */
+#startScreen {
+  position: fixed;
+  inset: 0;
+  background: black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 20;
+}
+
+#startButton {
+  font-size: 2rem;
+  padding: 1rem 3rem;
+  background: black;
+  color: #feda4a;
+  border: 3px solid #feda4a;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  cursor: pointer;
+}
+
+#startButton:hover {
+  background: #feda4a;
+  color: black;
+}
+
+/* STARFIELD */
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* SCENE WITH PERSPECTIVE */
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  perspective: 1000px;
+  z-index: 1;
+}
+
+/* CRAWL CONTAINER */
+.crawl {
+  mask-image: linear-gradient(
+    to top,
+    rgba(0,0,0,1) 60%,
+    rgba(0,0,0,0) 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to top,
+    rgba(0,0,0,1) 60%,
+    rgba(0,0,0,0) 100%
+  );
+  position: absolute;
+  bottom: -140%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+/* ACTUAL STAR WARS GEOMETRY */
+.crawl-inner {
+  width: 55%;
+  transform-origin: 50% 100%;
+  transform: rotateX(55deg);
+  text-align: center;
+  color: #feda4a;
+  font-size: 2rem;
+  line-height: 1.7;
+  letter-spacing: 0.05em;
+  text-shadow:
+    0 2px 4px rgba(0,0,0,0.8),
+    0 0 12px rgba(254,218,74,0.35);
+}
+
+/* LOGO */
+.logo {
+  margin-bottom: 6rem;
+}
+
+.logo img {
+  width: 500px;
+  max-width: 90%;
+}
+
+/* TEXT */
+h2 {
+  font-size: 2.5rem;
+  margin: 1rem 0;
+  text-transform: uppercase;
+}
+
+p {
+  margin: 2.8rem 0;
+}
+</style>
+</head>
+
+<body>
+
+<!-- START SCREEN -->
+<div id="startScreen">
+  <button id="startButton">Click to Begin</button>
+</div>
+
+<canvas id="stars"></canvas>
+
+<div class="scene">
+  <div class="crawl" id="crawl">
+    <div class="crawl-inner" id="crawlInner">
+
+      <div class="logo">
+        <img src="starwars-logo.png" alt="Star Wars Logo">
+      </div>
+
+      <h2>EPISODE I</h2>
+      <h2>FIRST VALENTINE’S DAY</h2>
+
+      <p>
+        It is a time of romance.<br>
+        Two unlikely heroes have already<br>
+        joined forces and begun their journey.
+      </p>
+
+      <p>
+        Though their bond is strong,<br>
+        a new milestone approaches…<br>
+        their very first Valentine’s Day.
+      </p>
+
+      <p>
+        With courage, affection,<br>
+        and absolutely no chill,<br>
+        one partner makes a heartfelt request.
+      </p>
+
+      <p style="font-size:2.6rem;">
+        Will you be my Valentine?
+      </p>
+
+    </div>
+  </div>
+</div>
+
+<!-- MUSIC -->
+<audio id="music" src="starwars-theme.mp3"></audio>
+
+<script>
+/* 🌌 STARFIELD */
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resize);
+resize();
+
+const stars = Array.from({ length: 4000 }, () => ({
+  x: Math.random() * canvas.width - canvas.width / 2,
+  y: Math.random() * canvas.height - canvas.height / 2,
+  z: Math.random() * canvas.width
+}));
+
+function drawStars() {
+  ctx.fillStyle = "black";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "white";
+  for (const s of stars) {
+    s.z -= 2;
+    if (s.z < 1) s.z += canvas.width;
+
+    const k = 400 / s.z;
+    const x = s.x * k + canvas.width / 2;
+    const y = s.y * k + canvas.height / 2;
+
+    if (x >= 0 && x <= canvas.width && y >= 0 && y <= canvas.height) {
+      const size = k * 1.4;
+      ctx.fillRect(x, y, size, size);
+    }
+  }
+
+  requestAnimationFrame(drawStars);
+}
+
+/* 🎬 CRAWL */
+const crawl = document.getElementById("crawl");
+const inner = document.getElementById("crawlInner");
+let pos = -140;
+
+function animateCrawl() {
+  pos += 0.05;
+  crawl.style.bottom = pos + "%";
+
+  const depth = Math.max(0.2, 1 - pos / 180);
+  inner.style.transform = `rotateX(55deg) scale(${depth})`;
+  inner.style.opacity = Math.max(0.4, depth);
+
+  if (pos < 200) requestAnimationFrame(animateCrawl);
+}
+
+/* ▶️ START EVERYTHING ON CLICK */
+const music = document.getElementById("music");
+const startButton = document.getElementById("startButton");
+const startScreen = document.getElementById("startScreen");
+
+startButton.addEventListener("click", () => {
+  music.volume = 0.7;
+  music.play();
+
+  startScreen.style.display = "none";
+
+  drawStars();
+  animateCrawl();
+});
+</script>
+
+</body>
+</html>
